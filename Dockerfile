@@ -1,0 +1,36 @@
+FROM python:3.11-slim
+
+# cu128 supports Blackwell GPUs (RTX 50xx) as well as older ones (T4, A100, ...).
+# Use --build-arg TORCH_INDEX=cpu for a smaller CPU-only image.
+ARG TORCH_INDEX=cu128
+ARG TORCH_VERSION=2.8.0
+ARG TORCHVISION_VERSION=0.23.0
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PIP_NO_CACHE_DIR=1 \
+    PIP_DISABLE_PIP_VERSION_CHECK=1 \
+    HF_HOME=/tmp/hf \
+    MODEL_DIR=/models/RMBG-2.0
+
+WORKDIR /srv
+
+RUN pip install torch==${TORCH_VERSION} torchvision==${TORCHVISION_VERSION} \
+        --index-url https://download.pytorch.org/whl/${TORCH_INDEX}
+
+COPY requirements.txt .
+RUN pip install -r requirements.txt
+
+COPY app ./app
+
+RUN useradd --create-home --uid 1000 appuser \
+    && mkdir -p /models \
+    && chown -R appuser /models /srv
+USER appuser
+
+EXPOSE 8000
+
+HEALTHCHECK --interval=30s --timeout=5s --start-period=180s --retries=3 \
+    CMD python -c "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://localhost:8000/ready', timeout=4).status==200 else 1)"
+
+CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]

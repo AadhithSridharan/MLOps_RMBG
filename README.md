@@ -1,0 +1,48 @@
+# RMBG-2.0 Background Removal API
+
+FastAPI service wrapping [briaai/RMBG-2.0](https://huggingface.co/briaai/RMBG-2.0), packaged as a Docker image.
+
+> RMBG-2.0 is licensed CC BY-NC 4.0 (non-commercial). Fine for learning; commercial use needs a license from BRIA.
+
+## Setup
+
+1. Accept the model terms on the Hugging Face model page (it's gated).
+2. `cp .env.example .env` and set `HF_TOKEN`.
+
+## Run locally (Docker, GPU)
+
+```bash
+docker compose up --build
+```
+
+On first start the model (~900 MB) downloads into `./models/RMBG-2.0` (mounted into the container), so later starts are fast.
+The model is kept out of the image on purpose: on Azure ML it will come from the model registry instead.
+
+CPU-only image: `docker build --build-arg TORCH_INDEX=cpu -t rmbg-api:cpu .` and run without `--gpus`.
+
+## Endpoints
+
+| Method | Path | Purpose |
+|---|---|---|
+| GET | `/health` | Liveness: process is up |
+| GET | `/ready` | Readiness: model loaded (503 until then) |
+| GET | `/info` | Model, device, GPU, versions, load time |
+| POST | `/remove-background` | Multipart upload → PNG. `?output=rgba` (default) or `mask` |
+| POST | `/predict` | JSON `{image_base64, output}` → `{image_base64, width, height, inference_ms}` |
+
+Interactive docs: http://localhost:8000/docs
+
+```bash
+curl -F "file=@photo.jpg" http://localhost:8000/remove-background -o cutout.png
+python scripts/try_api.py photo.jpg
+```
+
+## Configuration (env vars)
+
+| Var | Default | |
+|---|---|---|
+| `HF_TOKEN` | – | Needed only if the model must be downloaded |
+| `MODEL_ID` | `briaai/RMBG-2.0` | |
+| `MODEL_DIR` | `/models/RMBG-2.0` | Where the model is loaded from / downloaded to |
+| `DEVICE` | `auto` | `auto`, `cuda` or `cpu` |
+| `MAX_UPLOAD_MB` | `20` | |

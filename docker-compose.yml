@@ -1,0 +1,17 @@
+services:
+  api:
+    build: .
+    image: rmbg-api:local
+    ports:
+      - "8000:8000"
+    env_file: .env
+    volumes:
+      # Model weights stay on the host so they're downloaded once, not baked into the image.
+      - ./models:/models
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
