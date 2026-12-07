@@ -1,0 +1,30 @@
+# A deployment = one version of the container running on VMs behind the endpoint.
+# Named "blue" so Phase 5 can add a "green" one next to it.
+$schema: https://azuremlschemas.azureedge.net/latest/managedOnlineDeployment.schema.json
+name: blue
+endpoint_name: rmbg-ab12                      # same as in endpoint.yml
+
+model: azureml:rmbg-2:1                           # registered model; mounted at $AZUREML_MODEL_DIR
+
+environment:
+  name: rmbg-api-cpu
+  image: rmbgacr1.azurecr.io/rmbg-api:cpu-1       # your ACR name
+  inference_config:                               # tells Azure ML how to talk to our FastAPI app
+    liveness_route:  { port: 8000, path: /health }
+    readiness_route: { port: 8000, path: /ready }
+    scoring_route:   { port: 8000, path: /predict }  # <endpoint>/score is forwarded here
+
+environment_variables:
+  DEVICE: cpu
+
+instance_type: Standard_E2ds_v5                   # 2 vCPU, 16 GB RAM, CPU only (fits the 4-vCPU quota)
+instance_count: 1
+
+request_settings:
+  request_timeout_ms: 120000                      # CPU inference at 1024px takes seconds
+  max_concurrent_requests_per_instance: 1
+
+readiness_probe:                                  # give the model time to load before giving up
+  initial_delay: 30
+  period: 10
+  failure_threshold: 30

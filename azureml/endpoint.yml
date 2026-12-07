@@ -1,0 +1,4 @@
+# The endpoint = the stable HTTPS URL + auth. Deployments (the actual containers) sit behind it.
+$schema: https://azuremlschemas.azureedge.net/latest/managedOnlineEndpoint.schema.json
+name: rmbg-ab12        # must be unique within the Azure region, e.g. rmbg-<your initials>
+auth_mode: key             # callers send "Authorization: Bearer <key>"
