@@ -37,6 +37,21 @@ curl -F "file=@photo.jpg" http://localhost:8000/remove-background -o cutout.png
 python scripts/try_api.py photo.jpg
 ```
 
+## Development
+
+Python 3.11 (same as the image). torch is installed first from the CPU index, pinned in `requirements-torch.txt`:
+
+```bash
+py -3.11 -m venv .venv && .venv\Scripts\activate     # Windows
+pip install -r requirements-torch.txt --index-url https://download.pytorch.org/whl/cpu
+pip install -r requirements.txt -r requirements-dev.txt
+
+ruff check . && ruff format --check .   # lint + formatting (ruff format . to fix)
+pytest tests/unit                       # fast tests with a fake model, no weights needed
+```
+
+CI (`.github/workflows/ci.yml`) runs the same checks on every pull request and on pushes to `master`.
+
 ## Configuration (env vars)
 
 | Var | Default | |

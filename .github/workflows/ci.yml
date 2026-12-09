@@ -44,3 +44,25 @@ jobs:
         run: ruff check --output-format=github .   # "github" format = annotations on the PR diff
       - name: Format
         run: ruff format --check --diff .
+
+  # Runs in parallel with `quality` (no `needs:`), so you get both answers sooner.
+  unit:
+    name: Unit tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: requirements*.txt   # new cache whenever any pin changes
+
+      # Pinned CPU torch FIRST: otherwise timm/kornia make pip fetch the ~3 GB CUDA build.
+      - name: Install dependencies
+        run: |
+          pip install -r requirements-torch.txt --index-url https://download.pytorch.org/whl/cpu
+          pip install -r requirements.txt -r requirements-dev.txt
+
+      - name: Run unit tests
+        run: pytest tests/unit -v

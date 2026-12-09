@@ -3,8 +3,6 @@ FROM python:3.11-slim
 # cu128 supports Blackwell GPUs (RTX 50xx) as well as older ones (T4, A100, ...).
 # Use --build-arg TORCH_INDEX=cpu for a smaller CPU-only image.
 ARG TORCH_INDEX=cu128
-ARG TORCH_VERSION=2.8.0
-ARG TORCHVISION_VERSION=0.23.0
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
@@ -15,7 +13,9 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 WORKDIR /srv
 
-RUN pip install torch==${TORCH_VERSION} torchvision==${TORCHVISION_VERSION} \
+# Versions are pinned in requirements-torch.txt (shared with CI).
+COPY requirements-torch.txt .
+RUN pip install -r requirements-torch.txt \
         --index-url https://download.pytorch.org/whl/${TORCH_INDEX}
 
 COPY requirements.txt .
