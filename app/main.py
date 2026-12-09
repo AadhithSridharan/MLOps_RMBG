@@ -28,7 +28,9 @@ def _load_model() -> None:
     try:
         from app.model import BackgroundRemover  # heavy import (torch)
 
-        model_dir = ensure_model(settings.model_dir, settings.model_id, settings.hf_token)
+        model_dir = ensure_model(
+            settings.model_dir, settings.model_id, settings.hf_token, settings.model_revision
+        )
         state["model"] = BackgroundRemover(model_dir, settings.device, settings.image_size)
     except Exception as e:  # keep the server up so /ready can report the failure
         log.exception("Model failed to load")
@@ -125,6 +127,7 @@ def info():
     body = {
         "service_version": __version__,
         "model_id": settings.model_id,
+        "model_revision": settings.model_revision,
         "model_dir": str(settings.model_dir),
         "loaded": state["model"] is not None,
         "error": state["error"],

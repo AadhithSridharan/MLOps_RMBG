@@ -10,8 +10,15 @@ def fake_snapshot_download(monkeypatch):
     """Replace huggingface_hub.snapshot_download with a recorder that writes fake files."""
     calls = []
 
-    def fake(repo_id, local_dir, token, allow_patterns):
-        calls.append({"repo_id": repo_id, "token": token, "allow_patterns": allow_patterns})
+    def fake(repo_id, revision, local_dir, token, allow_patterns):
+        calls.append(
+            {
+                "repo_id": repo_id,
+                "revision": revision,
+                "token": token,
+                "allow_patterns": allow_patterns,
+            }
+        )
         (local_dir / "config.json").write_text("{}")
         (local_dir / "model.safetensors").write_bytes(b"weights")
 
@@ -47,9 +54,10 @@ def test_ensure_model_without_token_fails_clearly(tmp_path, fake_snapshot_downlo
 
 def test_ensure_model_downloads_only_needed_files(tmp_path, fake_snapshot_download):
     target = tmp_path / "m"
-    download.ensure_model(target, "briaai/RMBG-2.0", token="hf_test")
+    download.ensure_model(target, "briaai/RMBG-2.0", token="hf_test", revision="abc123")
     assert download.is_model_present(target)
     [call] = fake_snapshot_download
     assert call["repo_id"] == "briaai/RMBG-2.0"
     assert call["token"] == "hf_test"
+    assert call["revision"] == "abc123"  # pinned revision is passed through
     assert "model.safetensors" in call["allow_patterns"]

@@ -48,6 +48,7 @@ pip install -r requirements.txt -r requirements-dev.txt
 
 ruff check . && ruff format --check .   # lint + formatting (ruff format . to fix)
 pytest tests/unit                       # fast tests with a fake model, no weights needed
+pytest tests/smoke -s                   # real model on samples/cats.jpg vs a golden mask (~1 min on CPU)
 ```
 
 CI (`.github/workflows/ci.yml`) runs the same checks on every pull request and on pushes to `master`.

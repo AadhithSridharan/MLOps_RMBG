@@ -11,6 +11,9 @@ class Settings(BaseSettings):
 
     hf_token: str | None = None
     model_id: str = "briaai/RMBG-2.0"
+    # Exact Hugging Face commit to download, so every download (laptop, CI, Docker) gets
+    # byte-identical files even if the model repo is updated upstream.
+    model_revision: str = "6a88d6a65119856a743be87ec1e6bee6f08e1f93"
     # Local folder holding the model files. If empty/missing, the model is downloaded here.
     # On Azure ML this will point at the mounted model asset (AZUREML_MODEL_DIR).
     model_dir: Path = Path("/models/RMBG-2.0")
