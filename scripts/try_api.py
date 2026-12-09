@@ -5,6 +5,7 @@ Usage:
   Azure ML:  python scripts/try_api.py path/to/image.jpg --url <scoring_uri> --key <endpoint key>
 Writes <name>_nobg.png and <name>_mask.png into samples/output/.
 """
+
 import argparse
 import base64
 import json

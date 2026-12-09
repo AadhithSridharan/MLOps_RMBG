@@ -1,0 +1,46 @@
+# CI pipeline: checks every change before it can reach master.
+# GitHub picks up any YAML file in .github/workflows/ automatically.
+name: CI
+
+# --- WHEN does this run? ("triggers") ---------------------------------------
+on:
+  pull_request:          # every PR (and every new push to a PR's branch)
+  push:
+    branches: [master]   # after a merge into master (feature-branch pushes are covered by their PR)
+  workflow_dispatch:     # adds a "Run workflow" button in the Actions tab, handy for testing
+
+# If you push again while a run for the same branch/PR is still going, cancel the old one.
+# Saves minutes (they're limited on private repos).
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+# Least privilege: the jobs below can only READ the repo. Deploy will ask for more later.
+permissions:
+  contents: read
+
+# --- WHAT runs? ("jobs") -----------------------------------------------------
+jobs:
+  quality:
+    name: Code quality (ruff)
+    runs-on: ubuntu-latest        # a fresh Linux VM, thrown away after the job
+    timeout-minutes: 5            # kill it if something hangs, instead of burning minutes
+    steps:
+      # 1. The VM starts empty. Get our code onto it.
+      - uses: actions/checkout@v5
+
+      # 2. Install Python 3.11 (same as the Docker image) and cache pip downloads.
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: requirements-dev.txt
+
+      # 3. Install the pinned dev tools (same versions as on your laptop).
+      - run: pip install -r requirements-dev.txt
+
+      # 4. The actual checks. Any non-zero exit code = red X = job fails.
+      - name: Lint
+        run: ruff check --output-format=github .   # "github" format = annotations on the PR diff
+      - name: Format
+        run: ruff format --check --diff .

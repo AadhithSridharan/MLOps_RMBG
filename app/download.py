@@ -2,6 +2,7 @@
 
 Usage:  python -m app.download [--dir PATH]
 """
+
 import argparse
 import logging
 from pathlib import Path

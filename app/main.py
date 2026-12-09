@@ -5,7 +5,7 @@ import logging
 import threading
 import time
 from contextlib import asynccontextmanager
-from enum import Enum
+from enum import StrEnum
 
 from fastapi import FastAPI, File, HTTPException, Query, UploadFile
 from fastapi.concurrency import run_in_threadpool
@@ -51,7 +51,7 @@ app = FastAPI(
 )
 
 
-class OutputType(str, Enum):
+class OutputType(StrEnum):
     rgba = "rgba"  # transparent PNG cut-out
     mask = "mask"  # grayscale alpha mask
 
@@ -84,7 +84,7 @@ def _decode_image(data: bytes) -> Image.Image:
         img = Image.open(io.BytesIO(data))
         img.load()
     except (UnidentifiedImageError, OSError):
-        raise HTTPException(status_code=415, detail="Could not decode image")
+        raise HTTPException(status_code=415, detail="Could not decode image") from None
     return ImageOps.exif_transpose(img)  # respect phone camera orientation
 
 
@@ -160,7 +160,7 @@ async def predict(req: PredictRequest):
     try:
         raw = base64.b64decode(req.image_base64, validate=True)
     except (binascii.Error, ValueError):
-        raise HTTPException(status_code=400, detail="image_base64 is not valid base64")
+        raise HTTPException(status_code=400, detail="image_base64 is not valid base64") from None
     image = _decode_image(raw)
     png, ms = await run_in_threadpool(_run, image, req.output)
     return PredictResponse(

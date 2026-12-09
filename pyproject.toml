@@ -1,0 +1,22 @@
+# Central config for Python tooling. The app itself is still installed via requirements.txt.
+
+[tool.ruff]
+target-version = "py311"   # same Python as the Docker image
+line-length = 100
+
+[tool.ruff.lint]
+# Rule sets to enable (ruff has 800+ rules; these are the widely-used, low-noise ones):
+select = [
+    "E", "W",  # pycodestyle: basic style errors / warnings
+    "F",       # pyflakes: real bugs (unused imports/variables, undefined names)
+    "I",       # isort: import ordering
+    "B",       # flake8-bugbear: common bug patterns
+    "UP",      # pyupgrade: use modern Python syntax
+    "SIM",     # flake8-simplify: simpler equivalent code
+]
+ignore = [
+    "B008",    # FastAPI's `File(...)` / `Query(...)` defaults are intentional
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

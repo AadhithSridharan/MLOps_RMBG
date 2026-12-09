@@ -27,9 +27,11 @@ class Settings(BaseSettings):
         if not azml or (self.model_dir / "config.json").exists():
             return self
         root = Path(azml)
-        found = [root] if (root / "config.json").exists() else [
-            p.parent for p in root.glob("*/config.json")
-        ]
+        found = (
+            [root]
+            if (root / "config.json").exists()
+            else [p.parent for p in root.glob("*/config.json")]
+        )
         if found:
             self.model_dir = found[0]
         return self

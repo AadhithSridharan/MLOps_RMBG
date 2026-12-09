@@ -1,0 +1,6 @@
+# Tools for development and CI (on top of requirements.txt). Not installed in the Docker image.
+# Pinned so your laptop and CI run exactly the same versions (otherwise a new ruff
+# release could suddenly fail CI without any code change).
+ruff==0.17.6
+pytest==9.2.0
+httpx==0.29.0  # used by FastAPI's TestClient (Step 3)
