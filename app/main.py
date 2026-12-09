@@ -94,7 +94,7 @@ def _run(image: Image.Image, output: OutputType) -> tuple[bytes, float]:
     cutout, mask = model.remove_background(image)
     ms = (time.perf_counter() - t0) * 1000
     buf = io.BytesIO()
-    (mask if output == OutputType.rgba else cutout)
+    (cutout if output == OutputType.rgba else mask).save(buf, format="PNG")
     return buf.getvalue(), ms
 
 
