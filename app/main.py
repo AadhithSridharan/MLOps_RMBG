@@ -85,7 +85,7 @@ def _decode_image(data: bytes) -> Image.Image:
         img.load()
     except (UnidentifiedImageError, OSError):
         raise HTTPException(status_code=415, detail="Could not decode image") from None
-    return img
+    return ImageOps.exif_transpose(img)  # respect phone camera orientation
 
 
 def _run(image: Image.Image, output: OutputType) -> tuple[bytes, float]:
@@ -94,7 +94,7 @@ def _run(image: Image.Image, output: OutputType) -> tuple[bytes, float]:
     cutout, mask = model.remove_background(image)
     ms = (time.perf_counter() - t0) * 1000
     buf = io.BytesIO()
-    (cutout if output == OutputType.rgba else mask).save(buf, format="PNG")
+    (mask if output == OutputType.rgba else cutout)
     return buf.getvalue(), ms
 
 
