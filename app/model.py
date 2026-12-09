@@ -46,7 +46,7 @@ class BackgroundRemover:
         rgb = image.convert("RGB")
         batch = self.transform(rgb).unsqueeze(0).to(self.device)
         with self._lock:
-            preds = self.model(batch)[-1].cpu()
+            preds = self.model(batch)[-1].sigmoid().cpu()
         mask = transforms.ToPILImage()(preds[0].squeeze())
         return mask.resize(rgb.size, Image.BILINEAR)
 
