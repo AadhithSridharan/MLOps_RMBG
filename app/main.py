@@ -85,7 +85,7 @@ def _decode_image(data: bytes) -> Image.Image:
         img.load()
     except (UnidentifiedImageError, OSError):
         raise HTTPException(status_code=415, detail="Could not decode image") from None
-    return ImageOps.exif_transpose(img)  # respect phone camera orientation
+    return img
 
 
 def _run(image: Image.Image, output: OutputType) -> tuple[bytes, float]:
