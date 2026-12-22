@@ -11,12 +11,17 @@ class Settings(BaseSettings):
 
     hf_token: str | None = None
     model_id: str = "briaai/RMBG-2.0"
+    # Exact Hugging Face commit to download, so every download (laptop, CI, Docker) gets
+    # byte-identical files even if the model repo is updated upstream.
+    model_revision: str = "6a88d6a65119856a743be87ec1e6bee6f08e1f93"
     # Local folder holding the model files. If empty/missing, the model is downloaded here.
     # On Azure ML this will point at the mounted model asset (AZUREML_MODEL_DIR).
     model_dir: Path = Path("/models/RMBG-2.0")
     device: str = "auto"  # auto | cuda | cpu
     image_size: int = 1024
     max_upload_mb: int = 20
+    # Git commit the running image was built from (set by the Docker build in CI).
+    git_sha: str = "unknown"
 
     @model_validator(mode="after")
     def _use_azureml_model_dir(self) -> "Settings":
@@ -27,9 +32,11 @@ class Settings(BaseSettings):
         if not azml or (self.model_dir / "config.json").exists():
             return self
         root = Path(azml)
-        found = [root] if (root / "config.json").exists() else [
-            p.parent for p in root.glob("*/config.json")
-        ]
+        found = (
+            [root]
+            if (root / "config.json").exists()
+            else [p.parent for p in root.glob("*/config.json")]
+        )
         if found:
             self.model_dir = found[0]
         return self

@@ -1,0 +1,8 @@
+# torch / torchvision pins: the single source of truth for the Dockerfile AND CI.
+# Install with the PyTorch index for the build you want, BEFORE requirements.txt:
+#   GPU (Docker default): pip install -r requirements-torch.txt --index-url https://download.pytorch.org/whl/cu128
+#   CPU (CI, CPU image):  pip install -r requirements-torch.txt --index-url https://download.pytorch.org/whl/cpu
+# (timm and kornia in requirements.txt depend on torch; installing it first stops pip from
+#  pulling a different, unpinned torch from PyPI.)
+torch==2.8.0
+torchvision==0.23.0
