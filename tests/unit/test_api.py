@@ -50,6 +50,7 @@ def test_info_includes_model_details_when_loaded(client):
     body = client.get("/info").json()
     assert body["loaded"] is True
     assert body["device"] == "fake"  # merged in from model.info()
+    assert "git_sha" in body
 
 
 def test_info_when_not_loaded(client_no_model):

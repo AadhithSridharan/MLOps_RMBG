@@ -20,6 +20,8 @@ class Settings(BaseSettings):
     device: str = "auto"  # auto | cuda | cpu
     image_size: int = 1024
     max_upload_mb: int = 20
+    # Git commit the running image was built from (set by the Docker build in CI).
+    git_sha: str = "unknown"
 
     @model_validator(mode="after")
     def _use_azureml_model_dir(self) -> "Settings":

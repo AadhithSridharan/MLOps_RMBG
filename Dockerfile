@@ -34,3 +34,11 @@ HEALTHCHECK --interval=30s --timeout=5s --start-period=180s --retries=3 \
     CMD python -c "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://localhost:8000/ready', timeout=4).status==200 else 1)"
 
 CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
+
+# Build metadata LAST: the commit SHA changes every build, and Docker rebuilds every layer
+# after the first one that changed, so putting this earlier would reinstall torch each time.
+# CI passes --build-arg GIT_SHA=<commit>; /info reports it.
+ARG GIT_SHA=unknown
+ENV GIT_SHA=${GIT_SHA}
+LABEL org.opencontainers.image.revision=${GIT_SHA} \
+      org.opencontainers.image.source="https://github.com/AadhithSridharan/MLOps_RMBG"

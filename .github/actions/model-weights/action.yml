@@ -1,0 +1,47 @@
+# Puts the pinned RMBG-2.0 weights in models/RMBG-2.0: from the Actions cache if possible,
+# otherwise downloaded from Hugging Face (and then cached).
+# Needs the Python environment (./.github/actions/setup) to read the pinned revision.
+#
+# Composite actions can't read `secrets` themselves; the calling job passes the token in.
+name: RMBG model weights
+description: Restore models/RMBG-2.0 from cache, or download the pinned revision
+
+inputs:
+  hf-token:
+    description: Hugging Face token, only used on a cache miss
+    required: false
+
+runs:
+  using: composite
+  steps:
+    # Step OUTPUTS: a step writes key=value to $GITHUB_OUTPUT, later steps read it as
+    # steps.<id>.outputs.<key>. Here: the pinned model revision from app/config.py.
+    - name: Read pinned model revision
+      id: model
+      shell: bash
+      run: |
+        rev=$(python -c "from app.config import Settings; print(Settings().model_revision)")
+        echo "revision=$rev" >> "$GITHUB_OUTPUT"
+
+    # Cache keyed on the revision: a new pin = a new key = a fresh download, automatically.
+    # restore/save are separate steps so the weights get cached even if the tests then fail.
+    - name: Restore model weights from cache
+      id: cache
+      uses: actions/cache/restore@v4
+      with:
+        path: models/RMBG-2.0
+        key: rmbg-2.0-${{ steps.model.outputs.revision }}
+
+    - name: Download model weights (only on cache miss)
+      if: steps.cache.outputs.cache-hit != 'true'
+      shell: bash
+      env:
+        HF_TOKEN: ${{ inputs.hf-token }}
+      run: python -m app.download --dir models/RMBG-2.0
+
+    - name: Save model weights to cache
+      if: steps.cache.outputs.cache-hit != 'true'
+      uses: actions/cache/save@v4
+      with:
+        path: models/RMBG-2.0
+        key: rmbg-2.0-${{ steps.model.outputs.revision }}

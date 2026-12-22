@@ -126,6 +126,7 @@ def info():
     """Model and runtime details."""
     body = {
         "service_version": __version__,
+        "git_sha": settings.git_sha,
         "model_id": settings.model_id,
         "model_revision": settings.model_revision,
         "model_dir": str(settings.model_dir),

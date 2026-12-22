@@ -1,0 +1,21 @@
+# A "composite action": a reusable bundle of steps, used from a workflow with
+#   - uses: ./.github/actions/setup
+# Keeps every job that needs the full Python environment installing it the same way.
+name: Python environment
+description: Python 3.11 + pinned CPU torch + app and dev requirements (pip downloads cached)
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@v6
+      with:
+        python-version: "3.11"   # same as the Docker image
+        cache: pip
+        cache-dependency-path: requirements*.txt
+
+    # Pinned CPU torch FIRST: otherwise timm/kornia make pip fetch the ~3 GB CUDA build.
+    - name: Install dependencies
+      shell: bash               # composite steps must say which shell to use
+      run: |
+        pip install -r requirements-torch.txt --index-url https://download.pytorch.org/whl/cpu
+        pip install -r requirements.txt -r requirements-dev.txt

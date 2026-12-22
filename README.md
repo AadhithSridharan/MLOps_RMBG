@@ -51,7 +51,19 @@ pytest tests/unit                       # fast tests with a fake model, no weigh
 pytest tests/smoke -s                   # real model on samples/cats.jpg vs a golden mask (~1 min on CPU)
 ```
 
-CI (`.github/workflows/ci.yml`) runs the same checks on every pull request and on pushes to `master`.
+Integration tests run against the real container, with the model mounted the way Azure ML mounts it (PowerShell):
+
+```powershell
+docker build --build-arg TORCH_INDEX=cpu --build-arg GIT_SHA=local -t rmbg-api:local .
+docker run -d --name rmbg-local -p 8000:8000 `
+  -v "${PWD}/models:/var/azureml-app/azureml-models/rmbg-2/1:ro" `
+  -e AZUREML_MODEL_DIR=/var/azureml-app/azureml-models/rmbg-2/1 -e DEVICE=cpu rmbg-api:local
+pytest tests/integration -v          # skips if nothing is listening on localhost:8000
+docker rm -f rmbg-local
+```
+
+CI (`.github/workflows/ci.yml`) runs all of this on every pull request and on pushes to `master`:
+lint and unit tests first, then the smoke test and the Docker build + integration tests in parallel.
 
 ## Configuration (env vars)
 
